@@ -25,8 +25,8 @@ namespace WinFormsApp1
                 "Тетрис", "Сапер",
                 "Угадай слово", "Угадай число",
                 "Шашки", "Шаматы",
-                "Морской бой", "блок бласт",
-                "Змейка", "казик"
+                "Морской бой", "Блок бласт",
+                "Змейка", "Казик"
             };
 
             int buttonWidth = 200;
@@ -50,17 +50,15 @@ namespace WinFormsApp1
                 };
 
                 if (gameNames[i] == "Змейка")
-                {
-                    btn.Click += BtnSnake_Click;
-                }
+                    btn.Click += (s, e) => OpenGame(new SnakeForm());
                 else if (gameNames[i] == "Сапер")
-                {
-                    btn.Click += BtnSaper_Click;
-                }
-                else
-                {
-                    btn.Click += (s, e) => MessageBox.Show($"Игра '{((Button)s).Text}' находится в разработке!", "В разработке", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
+                    btn.Click += (s, e) => OpenGame(new SaperForm());
+                else if (gameNames[i] == "Морской бой")
+                    btn.Click += (s, e) => OpenGame(new MorBoy());
+                else if (gameNames[i] == "Блок бласт")
+                    btn.Click += (s, e) => OpenGame(new BlockBlastForm());
+                else if (gameNames[i] == "Казик")
+                    btn.Click += (s, e) => OpenGame(new Kazic());
 
                 this.Controls.Add(btn);
             }
@@ -77,19 +75,10 @@ namespace WinFormsApp1
             this.Controls.Add(btnLogout);
         }
 
-        private void BtnSnake_Click(object sender, EventArgs e)
+        private void OpenGame(Form gameForm)
         {
             this.Hide();
-            SnakeForm snake = new SnakeForm();
-            snake.ShowDialog();
-            this.Show();
-        }
-
-        private void BtnSaper_Click(object sender, EventArgs e)
-        {
-            this.Hide();
-            SaperForm saper = new SaperForm();
-            saper.ShowDialog();
+            gameForm.ShowDialog();
             this.Show();
         }
 
