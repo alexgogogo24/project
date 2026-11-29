@@ -59,6 +59,10 @@ namespace WinFormsApp1
                     btn.Click += (s, e) => OpenGame(new BlockBlastForm());
                 else if (gameNames[i] == "Казик")
                     btn.Click += (s, e) => OpenGame(new Kazic());
+                else if (gameNames[i] == "Угадай слово")
+                    btn.Click += (s, e) => OpenGame(new GuessWordForm());
+                else if (gameNames[i] == "Угадай число")
+                    btn.Click += (s, e) => OpenGame(new GuessNumberForm());
 
                 this.Controls.Add(btn);
             }
