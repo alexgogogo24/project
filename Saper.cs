@@ -9,7 +9,7 @@ namespace WinFormsApp1
     {
         private const int GridSize = 10;
         private const int MineCount = 15;
-        private const int ButtonSize = 30;
+        private const int ButtonSize = 35;
 
         private TableLayoutPanel gridPanel;
         private Label lblTime;
@@ -31,13 +31,21 @@ namespace WinFormsApp1
         private bool isFirstClick;
         private int bestTime = 0;
 
+        private readonly Color BgColor = Color.FromArgb(18, 8, 12);
+        private readonly Color PanelColor = Color.FromArgb(30, 14, 20);
+        private readonly Color CellHidden = Color.FromArgb(55, 25, 35);
+        private readonly Color CellRevealed = Color.FromArgb(20, 10, 15);
+        private readonly Color Gold = Color.FromArgb(255, 205, 60);
+        private readonly Color GoldDark = Color.FromArgb(160, 110, 20);
+
         public SaperForm()
         {
             this.Text = "Игра: Сапёр";
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
-            this.StartPosition = FormStartPosition.CenterScreen;
+            this.StartPosition = FormStartPosition.CenterParent;
             this.ClientSize = new Size(GridSize * ButtonSize + 60, GridSize * ButtonSize + 140);
+            this.BackColor = BgColor;
 
             InitializeUI();
             LoadRecordFromDb();
@@ -46,38 +54,51 @@ namespace WinFormsApp1
 
         private void InitializeUI()
         {
+            Panel topPanel = new Panel
+            {
+                Location = new Point(10, 10),
+                Size = new Size(ClientSize.Width - 20, 40),
+                BackColor = PanelColor
+            };
+
             lblTime = new Label
             {
                 Text = "Время: 0",
-                Location = new Point(20, 15),
+                Location = new Point(15, 10),
                 AutoSize = true,
-                Font = new Font("Arial", 12, FontStyle.Bold)
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                ForeColor = Color.LightSkyBlue
             };
 
             lblMines = new Label
             {
                 Text = $"Мины: {MineCount}",
-                Location = new Point(120, 15),
+                Location = new Point(120, 10),
                 AutoSize = true,
-                Font = new Font("Arial", 12, FontStyle.Bold),
-                ForeColor = Color.DarkRed
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                ForeColor = Color.LightCoral
             };
 
             lblRecord = new Label
             {
                 Text = "Рекорд: нет",
-                Location = new Point(220, 15),
+                Location = new Point(230, 10),
                 AutoSize = true,
-                Font = new Font("Arial", 12, FontStyle.Bold),
-                ForeColor = Color.DarkBlue
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                ForeColor = Color.LightGreen
             };
+
+            topPanel.Controls.Add(lblTime);
+            topPanel.Controls.Add(lblMines);
+            topPanel.Controls.Add(lblRecord);
 
             gridPanel = new TableLayoutPanel
             {
-                Location = new Point(30, 50),
+                Location = new Point(30, 60),
                 Size = new Size(GridSize * ButtonSize, GridSize * ButtonSize),
                 ColumnCount = GridSize,
-                RowCount = GridSize
+                RowCount = GridSize,
+                BackColor = CellRevealed
             };
 
             for (int i = 0; i < GridSize; i++)
@@ -89,24 +110,34 @@ namespace WinFormsApp1
             btnRestart = new Button
             {
                 Text = "Играть снова",
-                Location = new Point(30, GridSize * ButtonSize + 60),
-                Size = new Size(145, 30),
-                Visible = false
+                Location = new Point(30, GridSize * ButtonSize + 75),
+                Size = new Size(170, 35),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = CellHidden,
+                ForeColor = Gold,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Visible = false,
+                Cursor = Cursors.Hand
             };
+            btnRestart.FlatAppearance.BorderColor = GoldDark;
             btnRestart.Click += BtnRestart_Click;
 
             btnBackToMenu = new Button
             {
                 Text = "В главное меню",
-                Location = new Point(185, GridSize * ButtonSize + 60),
-                Size = new Size(145, 30),
-                Visible = false
+                Location = new Point(210, GridSize * ButtonSize + 75),
+                Size = new Size(170, 35),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = CellHidden,
+                ForeColor = Gold,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Visible = false,
+                Cursor = Cursors.Hand
             };
+            btnBackToMenu.FlatAppearance.BorderColor = GoldDark;
             btnBackToMenu.Click += BtnBackToMenu_Click;
 
-            this.Controls.Add(lblTime);
-            this.Controls.Add(lblMines);
-            this.Controls.Add(lblRecord);
+            this.Controls.Add(topPanel);
             this.Controls.Add(gridPanel);
             this.Controls.Add(btnRestart);
             this.Controls.Add(btnBackToMenu);
@@ -144,11 +175,15 @@ namespace WinFormsApp1
                     Button btn = new Button
                     {
                         Dock = DockStyle.Fill,
-                        Margin = new Padding(0),
+                        Margin = new Padding(1),
                         Tag = new Point(x, y),
-                        BackColor = Color.LightGray,
-                        Font = new Font("Arial", 10, FontStyle.Bold)
+                        BackColor = CellHidden,
+                        FlatStyle = FlatStyle.Flat,
+                        Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                        ForeColor = Color.White,
+                        Cursor = Cursors.Hand
                     };
+                    btn.FlatAppearance.BorderSize = 0;
 
                     btn.MouseDown += Cell_MouseDown;
                     buttons[x, y] = btn;
@@ -222,7 +257,9 @@ namespace WinFormsApp1
                 if (isRevealed[x, y]) return;
 
                 isFlagged[x, y] = !isFlagged[x, y];
-                btn.BackColor = isFlagged[x, y] ? Color.Yellow : Color.LightGray;
+                btn.BackColor = isFlagged[x, y] ? GoldDark : CellHidden;
+                btn.ForeColor = Color.White;
+                btn.Text = isFlagged[x, y] ? "🚩" : "";
                 flagsPlaced += isFlagged[x, y] ? 1 : -1;
                 lblMines.Text = $"Мины: {MineCount - flagsPlaced}";
             }
@@ -275,18 +312,19 @@ namespace WinFormsApp1
 
             isRevealed[x, y] = true;
             Button btn = buttons[x, y];
-            btn.BackColor = Color.White;
+            btn.BackColor = CellRevealed;
             btn.Enabled = false;
+            btn.Cursor = Cursors.Default;
 
             if (adjacentMines[x, y] > 0)
             {
                 btn.Text = adjacentMines[x, y].ToString();
                 switch (adjacentMines[x, y])
                 {
-                    case 1: btn.ForeColor = Color.Blue; break;
-                    case 2: btn.ForeColor = Color.Green; break;
-                    case 3: btn.ForeColor = Color.Red; break;
-                    default: btn.ForeColor = Color.DarkMagenta; break;
+                    case 1: btn.ForeColor = Color.LightSkyBlue; break;
+                    case 2: btn.ForeColor = Color.LightGreen; break;
+                    case 3: btn.ForeColor = Color.LightCoral; break;
+                    default: btn.ForeColor = Color.MediumPurple; break;
                 }
             }
             else
@@ -310,8 +348,9 @@ namespace WinFormsApp1
                 {
                     if (isMine[x, y])
                     {
-                        buttons[x, y].BackColor = Color.Red;
+                        buttons[x, y].BackColor = Color.DarkRed;
                         buttons[x, y].Text = "💣";
+                        buttons[x, y].ForeColor = Color.White;
                     }
                 }
             }
