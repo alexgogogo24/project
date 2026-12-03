@@ -9,6 +9,7 @@ namespace WinFormsApp1
     public class MainForm : Form
     {
         private DataGridView dgvLeaderboard;
+        private bool isLoggingOut = false;
 
         public MainForm()
         {
@@ -19,7 +20,7 @@ namespace WinFormsApp1
             this.MaximizeBox = false;
             this.BackColor = Color.FromArgb(18, 8, 12);
 
-            this.FormClosed += (s, e) => Application.Exit();
+            this.FormClosed += (s, e) => { if (!isLoggingOut) Application.Exit(); };
 
             InitializeUI();
             LoadLeaderboard();
@@ -30,7 +31,7 @@ namespace WinFormsApp1
             string[] gameNames = {
                 "Тетрис", "Сапер",
                 "Угадай слово", "Угадай число",
-                "Шашки", "Шаматы",
+                "Шашки", "Шахматы",
                 "Морской бой", "Блок бласт",
                 "Змейка", "Казик"
             };
@@ -184,6 +185,7 @@ namespace WinFormsApp1
 
         private void BtnLogout_Click(object sender, EventArgs e)
         {
+            isLoggingOut = true;
             CurrentUser.Id = 0;
             LoginForm login = new LoginForm();
             login.Show();
