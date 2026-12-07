@@ -1,7 +1,7 @@
-﻿using System;
+﻿using Microsoft.Data.Sqlite;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
@@ -66,31 +66,20 @@ namespace WinFormsApp1
 
             try
             {
-                string checkQuery = "SELECT COUNT(*) FROM polzovately WHERE Login = @login";
-                SqlParameter[] checkParams = { new SqlParameter("@login", login) };
-                var dt = DbHelper.GetData(checkQuery, checkParams);
+                DbHelper.Execute(
+                    "INSERT INTO polzovately (Login, password) VALUES (@login, @password)",
+                    new SqliteParameter("@login", login),
+                    new SqliteParameter("@password", password));
 
-                if (Convert.ToInt32(dt.Rows[0][0]) > 0)
-                {
-                    MessageBox.Show("Пользователь с таким логином уже существует.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-
-                string insertQuery = "INSERT INTO polzovately (Login, password) VALUES (@login, @password)";
-                SqlParameter[] insertParams =
-                {
-                    new SqlParameter("@login", login),
-                    new SqlParameter("@password", password)
-                };
-
-                DbHelper.Execute(insertQuery, insertParams);
-
-                MessageBox.Show("Аккаунт успешно создан.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Аккаунт создан.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка при регистрации: " + ex.Message);
+                if (ex.Message.Contains("UNIQUE"))
+                    MessageBox.Show("Такой логин уже занят.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                else
+                    MessageBox.Show("Ошибка: " + ex.Message);
             }
         }
     }

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 
 namespace WinFormsApp1
 {
@@ -100,7 +100,7 @@ namespace WinFormsApp1
             try
             {
                 string query = "SELECT Record_BB FROM BB WHERE Id_p = @Id_p";
-                SqlParameter[] parameters = { new SqlParameter("@Id_p", CurrentUser.Id) };
+                SqliteParameter[] parameters = { new SqliteParameter("@Id_p", CurrentUser.Id) };
                 var dt = DbHelper.GetData(query, parameters);
 
                 if (dt.Rows.Count > 0 && dt.Rows[0][0] != DBNull.Value)

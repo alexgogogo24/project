@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
@@ -64,7 +65,7 @@ namespace WinFormsApp1
             if (CurrentUser.Id == 0) return;
             try
             {
-                var dt = DbHelper.GetData("SELECT Record_HAH FROM shashki WHERE Id_p = @Id_p", new SqlParameter("@Id_p", CurrentUser.Id));
+                var dt = DbHelper.GetData("SELECT Record_HAH FROM shashki WHERE Id_p = @Id_p", new SqliteParameter("@Id_p", CurrentUser.Id));
                 if (dt.Rows.Count > 0 && dt.Rows[0][0] != DBNull.Value)
                     bestRecordTime = Convert.ToInt32(dt.Rows[0][0]);
             }
@@ -76,33 +77,16 @@ namespace WinFormsApp1
             gameTimer.Stop();
             if (CurrentUser.Id == 0) return;
 
-            if (bestRecordTime == 0 || elapsedSeconds < bestRecordTime)
+            try
             {
-                try
+                if (DbHelper.SaveMinRecord("shashki", "Record_HAH", CurrentUser.Id, elapsedSeconds))
                 {
-                    string query = @"
-                        IF EXISTS (SELECT 1 FROM shashki WHERE Id_p = @playerId)
-                        BEGIN
-                            UPDATE shashki 
-                            SET Record_HAH = @newRecord 
-                            WHERE Id_p = @playerId AND (Record_HAH > @newRecord OR Record_HAH = 0 OR Record_HAH IS NULL)
-                        END
-                        ELSE
-                        BEGIN
-                            INSERT INTO shashki (Id_p, Record_HAH) VALUES (@playerId, @newRecord)
-                        END";
-
-                    SqlParameter[] parameters = {
-                        new SqlParameter("@playerId", CurrentUser.Id),
-                        new SqlParameter("@newRecord", elapsedSeconds)
-                    };
-
-                    DbHelper.Execute(query, parameters);
                     bestRecordTime = elapsedSeconds;
                     MessageBox.Show($"Новый рекорд! Победа за {elapsedSeconds} сек.", "Успех");
                 }
-                catch (Exception ex) { MessageBox.Show("Ошибка сохранения: " + ex.Message); }
             }
+            catch (Exception ex) { MessageBox.Show("Ошибка сохранения: " + ex.Message); }
+
             UpdateInfo();
         }
 

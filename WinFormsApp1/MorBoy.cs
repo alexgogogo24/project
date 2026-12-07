@@ -1,8 +1,9 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
@@ -122,7 +123,7 @@ namespace WinFormsApp1
             try
             {
                 string query = "SELECT Record_Mboy FROM Mboy WHERE Id_p = @Id_p";
-                SqlParameter[] parameters = { new SqlParameter("@Id_p", CurrentUser.Id) };
+                SqliteParameter[] parameters = { new SqliteParameter("@Id_p", CurrentUser.Id) };
                 var dt = DbHelper.GetData(query, parameters);
 
                 if (dt.Rows.Count > 0 && dt.Rows[0][0] != DBNull.Value)
@@ -143,34 +144,16 @@ namespace WinFormsApp1
         private void SaveRecordToDb()
         {
             if (CurrentUser.Id == 0) return;
-
             if (bestRecord > 0 && moveCount >= bestRecord) return;
 
             try
             {
-                string query = @"
-                    IF EXISTS (SELECT 1 FROM Mboy WHERE Id_p = @playerId)
-                    BEGIN
-                        UPDATE Mboy 
-                        SET Record_Mboy = @newRecord 
-                        WHERE Id_p = @playerId AND (Record_Mboy > @newRecord OR Record_Mboy = 0 OR Record_Mboy IS NULL)
-                    END
-                    ELSE
-                    BEGIN
-                        INSERT INTO Mboy (Id_p, Record_Mboy) VALUES (@playerId, @newRecord)
-                    END";
-
-                SqlParameter[] parameters = {
-                    new SqlParameter("@playerId", CurrentUser.Id),
-                    new SqlParameter("@newRecord", moveCount)
-                };
-
-                int rows = DbHelper.Execute(query, parameters);
-                if (rows > 0)
+                if (DbHelper.SaveMinRecord("Mboy", "Record_Mboy", CurrentUser.Id, moveCount))
                 {
                     bestRecord = moveCount;
                     recordLabel.Text = $"Рекорд: {bestRecord} ходов";
-                    MessageBox.Show($"Новый рекорд! Флот уничтожен за {moveCount} ходов.", "Рекорд", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Новый рекорд! Флот уничтожен за {moveCount} ходов.", "Рекорд",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
             catch (Exception ex)

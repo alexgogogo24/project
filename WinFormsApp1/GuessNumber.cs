@@ -1,7 +1,8 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
@@ -128,7 +129,7 @@ namespace WinFormsApp1
             try
             {
                 string query = "SELECT Record_Y_CH FROM ygaday_cislo WHERE Id_p = @Id_p";
-                SqlParameter[] parameters = { new SqlParameter("@Id_p", CurrentUser.Id) };
+                SqliteParameter[] parameters = { new SqliteParameter("@Id_p", CurrentUser.Id) };
                 var dt = DbHelper.GetData(query, parameters);
 
                 if (dt.Rows.Count > 0 && dt.Rows[0][0] != DBNull.Value)
@@ -157,25 +158,7 @@ namespace WinFormsApp1
 
             try
             {
-                string query = @"
-                    IF EXISTS (SELECT 1 FROM ygaday_cislo WHERE Id_p = @playerId)
-                    BEGIN
-                        UPDATE ygaday_cislo 
-                        SET Record_Y_CH = @newRecord 
-                        WHERE Id_p = @playerId AND (Record_Y_CH > @newRecord OR Record_Y_CH = 0 OR Record_Y_CH IS NULL)
-                    END
-                    ELSE
-                    BEGIN
-                        INSERT INTO ygaday_cislo (Id_p, Record_Y_CH) VALUES (@playerId, @newRecord)
-                    END";
-
-                SqlParameter[] parameters = {
-                    new SqlParameter("@playerId", CurrentUser.Id),
-                    new SqlParameter("@newRecord", attempts)
-                };
-
-                int rows = DbHelper.Execute(query, parameters);
-                if (rows > 0)
+                if (DbHelper.SaveMinRecord("ygaday_cislo", "Record_Y_CH", CurrentUser.Id, attempts))
                 {
                     bestRecord = attempts;
                     lblRecord.Text = $"Рекорд: {bestRecord} попыток";

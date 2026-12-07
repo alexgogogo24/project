@@ -9,6 +9,7 @@ namespace WinFormsApp1
         static void Main()
         {
             ApplicationConfiguration.Initialize();
+            DbInitializer.EnsureCreated();
             Application.Run(new LoginForm());
         }
     }

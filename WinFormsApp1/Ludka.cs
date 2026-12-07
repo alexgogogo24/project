@@ -1,11 +1,12 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Reflection;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
@@ -95,7 +96,7 @@ namespace WinFormsApp1
             try
             {
                 string query = "SELECT Record_Ludka FROM Ludka WHERE Id_p = @Id_p";
-                SqlParameter[] parameters = { new SqlParameter("@Id_p", CurrentUser.Id) };
+                SqliteParameter[] parameters = { new SqliteParameter("@Id_p", CurrentUser.Id) };
                 var dt = DbHelper.GetData(query, parameters);
 
                 if (dt.Rows.Count > 0 && dt.Rows[0][0] != DBNull.Value)
@@ -114,26 +115,16 @@ namespace WinFormsApp1
         private void SaveRecordToDb()
         {
             if (CurrentUser.Id == 0) return;
+
             try
             {
                 int balanceInt = (int)balance;
 
-                string query = @"
-                    IF EXISTS (SELECT 1 FROM Ludka WHERE Id_p = @playerId)
-                    BEGIN
-                        UPDATE Ludka SET Record_Ludka = @newBalance WHERE Id_p = @playerId
-                    END
-                    ELSE
-                    BEGIN
-                        INSERT INTO Ludka (Id_p, Record_Ludka) VALUES (@playerId, @newBalance)
-                    END";
-
-                SqlParameter[] parameters = {
-                    new SqlParameter("@playerId", CurrentUser.Id),
-                    new SqlParameter("@newBalance", balanceInt)
-                };
-
-                DbHelper.Execute(query, parameters);
+                DbHelper.Execute(@"
+            INSERT INTO Ludka (Id_p, Record_Ludka) VALUES (@playerId, @newBalance)
+            ON CONFLICT(Id_p) DO UPDATE SET Record_Ludka = excluded.Record_Ludka",
+                    new SqliteParameter("@playerId", CurrentUser.Id),
+                    new SqliteParameter("@newBalance", balanceInt));
             }
             catch (Exception ex)
             {

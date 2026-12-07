@@ -1,8 +1,9 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
@@ -77,7 +78,7 @@ namespace WinFormsApp1
             if (CurrentUser.Id == 0) return;
             try
             {
-                var dt = DbHelper.GetData("SELECT Record_tet FROM tetriss WHERE Id_p = @Id_p", new SqlParameter("@Id_p", CurrentUser.Id));
+                var dt = DbHelper.GetData("SELECT Record_tet FROM tetriss WHERE Id_p = @Id_p", new SqliteParameter("@Id_p", CurrentUser.Id));
                 if (dt.Rows.Count > 0 && dt.Rows[0][0] != DBNull.Value)
                 {
                     bestRecord = Convert.ToInt32(dt.Rows[0][0]);

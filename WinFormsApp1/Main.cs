@@ -2,7 +2,7 @@
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 
 namespace WinFormsApp1
 {
@@ -152,11 +152,12 @@ namespace WinFormsApp1
                     string sortOrder = game.IsAscending ? "ASC" : "DESC";
 
                     string query = $@"
-                        SELECT TOP 1 p.Login, t.{game.Col} 
+                        SELECT p.Login, t.{game.Col}
                         FROM [{game.Table}] t
                         JOIN polzovately p ON t.Id_p = p.Id_p
                         WHERE t.{game.Col} > 0
-                        ORDER BY t.{game.Col} {sortOrder}";
+                        ORDER BY t.{game.Col} {sortOrder}
+                        LIMIT 1";
 
                     var dt = DbHelper.GetData(query);
 

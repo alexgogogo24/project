@@ -1,7 +1,8 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
@@ -200,7 +201,7 @@ namespace WinFormsApp1
             try
             {
                 string query = "SELECT Record_sap FROM saper WHERE Id_p = @Id_p";
-                SqlParameter[] parameters = { new SqlParameter("@Id_p", CurrentUser.Id) };
+                SqliteParameter[] parameters = { new SqliteParameter("@Id_p", CurrentUser.Id) };
                 var dt = DbHelper.GetData(query, parameters);
 
                 if (dt.Rows.Count > 0 && dt.Rows[0][0] != DBNull.Value)
@@ -313,19 +314,12 @@ namespace WinFormsApp1
             isRevealed[x, y] = true;
             Button btn = buttons[x, y];
             btn.BackColor = CellRevealed;
-            btn.Enabled = false;
             btn.Cursor = Cursors.Default;
 
             if (adjacentMines[x, y] > 0)
             {
                 btn.Text = adjacentMines[x, y].ToString();
-                switch (adjacentMines[x, y])
-                {
-                    case 1: btn.ForeColor = Color.LightSkyBlue; break;
-                    case 2: btn.ForeColor = Color.LightGreen; break;
-                    case 3: btn.ForeColor = Color.LightCoral; break;
-                    default: btn.ForeColor = Color.MediumPurple; break;
-                }
+                btn.ForeColor = Color.White;
             }
             else
             {
@@ -394,29 +388,12 @@ namespace WinFormsApp1
 
             try
             {
-                string query = @"
-                    IF EXISTS (SELECT 1 FROM saper WHERE Id_p = @playerId)
-                    BEGIN
-                        UPDATE saper 
-                        SET Record_sap = @newRecord 
-                        WHERE Id_p = @playerId AND (Record_sap > @newRecord OR Record_sap = 0)
-                    END
-                    ELSE
-                    BEGIN
-                        INSERT INTO saper (Id_p, Record_sap) VALUES (@playerId, @newRecord)
-                    END";
-
-                SqlParameter[] parameters = {
-                    new SqlParameter("@playerId", CurrentUser.Id),
-                    new SqlParameter("@newRecord", time)
-                };
-
-                int rows = DbHelper.Execute(query, parameters);
-                if (rows > 0)
+                if (DbHelper.SaveMinRecord("saper", "Record_sap", CurrentUser.Id, time))
                 {
                     bestTime = time;
                     lblRecord.Text = $"Рекорд: {bestTime} сек.";
-                    MessageBox.Show($"Новый рекорд по времени сохранен в БД: {time} сек!", "Рекорд", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Новый рекорд по времени сохранен в БД: {time} сек!", "Рекорд",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
             catch (Exception ex)

@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
@@ -70,7 +71,7 @@ namespace WinFormsApp1
             if (CurrentUser.Id == 0) return;
             try
             {
-                var dt = DbHelper.GetData("SELECT Record_shamati FROM Shamati WHERE Id_p = @Id_p", new SqlParameter("@Id_p", CurrentUser.Id));
+                var dt = DbHelper.GetData("SELECT Record_shamati FROM Shamati WHERE Id_p = @Id_p", new SqliteParameter("@Id_p", CurrentUser.Id));
                 if (dt.Rows.Count > 0 && dt.Rows[0][0] != DBNull.Value)
                     bestRecordMoves = Convert.ToInt32(dt.Rows[0][0]);
             }
@@ -81,33 +82,16 @@ namespace WinFormsApp1
         {
             if (CurrentUser.Id == 0) return;
 
-            if (bestRecordMoves == 0 || moveCount < bestRecordMoves)
+            try
             {
-                try
+                if (DbHelper.SaveMinRecord("Shamati", "Record_shamati", CurrentUser.Id, moveCount))
                 {
-                    string query = @"
-                        IF EXISTS (SELECT 1 FROM Shamati WHERE Id_p = @playerId)
-                        BEGIN
-                            UPDATE Shamati 
-                            SET Record_shamati = @newRecord 
-                            WHERE Id_p = @playerId AND (Record_shamati > @newRecord OR Record_shamati = 0 OR Record_shamati IS NULL)
-                        END
-                        ELSE
-                        BEGIN
-                            INSERT INTO Shamati (Id_p, Record_shamati) VALUES (@playerId, @newRecord)
-                        END";
-
-                    SqlParameter[] parameters = {
-                        new SqlParameter("@playerId", CurrentUser.Id),
-                        new SqlParameter("@newRecord", moveCount)
-                    };
-
-                    DbHelper.Execute(query, parameters);
                     bestRecordMoves = moveCount;
                     MessageBox.Show($"Новый рекорд! Мат за {moveCount} ходов.", "Успех");
                 }
-                catch (Exception ex) { MessageBox.Show("Ошибка сохранения: " + ex.Message); }
             }
+            catch (Exception ex) { MessageBox.Show("Ошибка сохранения: " + ex.Message); }
+
             UpdateInfo();
         }
 

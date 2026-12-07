@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 
 namespace WinFormsApp1
 {
@@ -73,11 +73,11 @@ namespace WinFormsApp1
 
             try
             {
-                string query = "SELECT Id_p FROM polzovately WHERE Login = @login AND password = @password";
-                SqlParameter[] parameters =
+                string query = "SELECT Id_p FROM polzovately WHERE Login = @login COLLATE NOCASE AND password = @password COLLATE NOCASE";
+                SqliteParameter[] parameters =
                 {
-                    new SqlParameter("@login", login),
-                    new SqlParameter("@password", password)
+                    new SqliteParameter("@login", login),
+                    new SqliteParameter("@password", password)
                 };
 
                 var dt = DbHelper.GetData(query, parameters);
